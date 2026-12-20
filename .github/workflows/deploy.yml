@@ -1,0 +1,63 @@
+name: Deploy backend
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22.14.0
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check
+        run: |
+          npm run typecheck
+          npx biome check src
+          npm test
+
+      - name: Build image
+        run: docker build -t calls-back:latest .
+
+      - name: Save image
+        run: |
+          mkdir -p deploy
+          docker save calls-back:latest | gzip > deploy/calls-back.tar.gz
+
+      - name: Copy image to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          port: ${{ secrets.SERVER_PORT }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: deploy/calls-back.tar.gz
+          target: /tmp/calls-back-deploy
+          strip_components: 1
+
+      - name: Deploy to server
+        uses: appleboy/ssh-action@v0.1.10
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          port: ${{ secrets.SERVER_PORT }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            set -e
+            gunzip -c /tmp/calls-back-deploy/calls-back.tar.gz | docker load
+            rm -rf /tmp/calls-back-deploy
+            cd ~/towers
+            docker compose up -d --force-recreate calls-back
+            docker image prune -f

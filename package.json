@@ -1,0 +1,36 @@
+{
+  "name": "calls-back",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "env ALLOWED_ORIGIN=* nodemon --watch 'src/**/*.ts' --exec 'ts-node' src/main.ts",
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.check.json"
+  },
+  "engines": {
+    "node": "22.14.0",
+    "npm": "10.9.2"
+  },
+  "volta": {
+    "node": "22.14.0",
+    "npm": "10.9.2"
+  },
+  "dependencies": {
+    "@hono/node-server": "1.13.8",
+    "@nikolayemrikh/rpc-ts-server": "1.0.25",
+    "@types/node": "22.13.4",
+    "dotenv": "16.4.7",
+    "hono": "4.7.2",
+    "typescript": "5.7.3",
+    "uuid": "11.1.0",
+    "zod": "3.24.2"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "1.9.4",
+    "nodemon": "3.1.8",
+    "ts-node": "10.9.2",
+    "vitest": "3.2.7"
+  }
+}
